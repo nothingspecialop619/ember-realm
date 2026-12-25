@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Swords, Shield, Flame, Heart, FlaskConical, Map as MapIcon, Trophy, Lock, CheckCircle2, RotateCcw, Coins } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Swords, Shield, Flame, Heart, FlaskConical, Map as MapIcon, Trophy, Lock, CheckCircle2, RotateCcw, Coins, Maximize2, Minimize2 } from 'lucide-react';
 import { HERO_CLASSES, CHAPTERS, ALCHEMY_SHOP } from '../lib/rpgData';
 
 const SAVE_KEY = 'ember_realm_save_v1';
@@ -18,6 +18,28 @@ export function PlayPage() {
   const [chapter, setChapter] = useState(null);
   const [battle, setBattle] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [isFs, setIsFs] = useState(false);
+  const shellRef = useRef(null);
+
+  const enterFs = useCallback(() => {
+    try {
+      const el = shellRef.current;
+      if (el && !document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    } catch {}
+  }, []);
+
+  const toggleFs = useCallback(() => {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else enterFs();
+    } catch {}
+  }, [enterFs]);
+
+  useEffect(() => {
+    const fn = () => setIsFs(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', fn);
+    return () => document.removeEventListener('fullscreenchange', fn);
+  }, []);
 
   useEffect(() => {
     if (save) localStorage.setItem(SAVE_KEY, JSON.stringify(save));
@@ -53,6 +75,7 @@ export function PlayPage() {
   };
 
   const startBattle = () => {
+    enterFs();
     setBattle({
       heroHp: save.maxHp,
       heroMp: save.maxMp,
@@ -161,8 +184,28 @@ export function PlayPage() {
     });
   };
 
+  useEffect(() => {
+    const onK = (e) => {
+      if (e.code === 'KeyF') toggleFs();
+      if (view !== 'battle' || busy) return;
+      if (e.code === 'KeyA') act('attack');
+      else if (e.code === 'KeyW') act('spell');
+      else if (e.code === 'KeyD') act('potion');
+      else if (e.code === 'KeyS') act('guard');
+    };
+    window.addEventListener('keydown', onK);
+    return () => window.removeEventListener('keydown', onK);
+  });
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 space-y-6">
+    <div
+      ref={shellRef}
+      className={
+        isFs
+          ? 'fixed inset-0 z-50 bg-ash flex flex-col p-3 sm:p-5 gap-4 overflow-y-auto'
+          : 'mx-auto max-w-6xl px-4 py-8 space-y-6'
+      }
+    >
       {save && (
         <div className="flex flex-wrap items-center justify-between gap-3 er-card px-4 py-3 border-ember/30">
           <div className="flex items-center gap-3">
@@ -181,6 +224,9 @@ export function PlayPage() {
             </button>
             <button type="button" onClick={() => setView('shop')} className={view === 'shop' ? 'er-btn py-1.5 px-3 text-xs' : 'er-btn-ghost py-1.5 px-3 text-xs'}>
               <FlaskConical className="w-3.5 h-3.5" /> Alchemy
+            </button>
+            <button type="button" onClick={toggleFs} className="er-btn-ghost py-1.5 px-2.5 text-xs" aria-label="Fullscreen" title="Fullscreen (F)">
+              {isFs ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
             </button>
           </div>
         </div>
@@ -263,43 +309,50 @@ export function PlayPage() {
       )}
 
       {view === 'battle' && chapter && battle && save && (
-        <div className={`er-card p-6 sm:p-8 space-y-6 bg-gradient-to-b ${chapter.bg}`}>
-          <div className="grid grid-cols-2 gap-6 items-center text-center">
-            <div className={`space-y-3 transition-transform ${battle.hitHero ? 'translate-x-2' : ''}`}>
-              <div className="text-6xl sm:text-7xl">{save.emoji}</div>
-              <div className="er-title text-sm font-bold text-sun">{save.className}</div>
-              <div className="max-w-[180px] mx-auto space-y-1.5">
-                <div className="h-3 rounded-full bg-ash overflow-hidden border border-emerald-400/40">
-                  <div className="h-full bg-emerald-500 transition-all" style={{ width: `${(battle.heroHp / save.maxHp) * 100}%` }} />
+        <div className="flex flex-col lg:flex-row gap-4 items-stretch flex-1">
+          <div className={`er-card p-6 sm:p-8 flex-1 flex flex-col justify-center space-y-6 bg-gradient-to-b ${chapter.bg}`}>
+            <div className="grid grid-cols-2 gap-6 items-center text-center">
+              <div className={`space-y-3 transition-transform ${battle.hitHero ? 'translate-x-2' : ''}`}>
+                <div className="text-6xl sm:text-8xl">{save.emoji}</div>
+                <div className="er-title text-sm sm:text-base font-bold text-sun">{save.className}</div>
+                <div className="max-w-[210px] mx-auto space-y-1.5">
+                  <div className="h-3 rounded-full bg-ash overflow-hidden border border-emerald-400/40">
+                    <div className="h-full bg-emerald-500 transition-all" style={{ width: `${(battle.heroHp / save.maxHp) * 100}%` }} />
+                  </div>
+                  <div className="text-[11px] font-bold text-emerald-300">HP {battle.heroHp}/{save.maxHp}</div>
+                  <div className="h-2 rounded-full bg-ash overflow-hidden border border-purple-400/40">
+                    <div className="h-full bg-purple-500 transition-all" style={{ width: `${(battle.heroMp / save.maxMp) * 100}%` }} />
+                  </div>
+                  <div className="text-[10px] font-bold text-purple-300">MP {battle.heroMp}/{save.maxMp}</div>
                 </div>
-                <div className="text-[11px] font-bold text-emerald-300">HP {battle.heroHp}/{save.maxHp}</div>
-                <div className="h-2 rounded-full bg-ash overflow-hidden border border-purple-400/40">
-                  <div className="h-full bg-purple-500 transition-all" style={{ width: `${(battle.heroMp / save.maxMp) * 100}%` }} />
+              </div>
+
+              <div className={`space-y-3 transition-transform ${battle.hitMonster ? '-translate-x-2 scale-95' : ''}`}>
+                <div className="text-6xl sm:text-8xl">{chapter.emoji}</div>
+                <div className="er-title text-sm sm:text-base font-bold text-rose-200">{chapter.monster}</div>
+                <div className="max-w-[210px] mx-auto space-y-1.5">
+                  <div className="h-3 rounded-full bg-ash overflow-hidden border border-rose-400/40">
+                    <div className="h-full bg-rose-500 transition-all" style={{ width: `${(battle.monsterHp / battle.monsterMaxHp) * 100}%` }} />
+                  </div>
+                  <div className="text-[11px] font-bold text-rose-200">HP {battle.monsterHp}/{battle.monsterMaxHp}</div>
                 </div>
-                <div className="text-[10px] font-bold text-purple-300">MP {battle.heroMp}/{save.maxMp}</div>
               </div>
             </div>
 
-            <div className={`space-y-3 transition-transform ${battle.hitMonster ? '-translate-x-2 scale-95' : ''}`}>
-              <div className="text-6xl sm:text-7xl">{chapter.emoji}</div>
-              <div className="er-title text-sm font-bold text-rose-200">{chapter.monster}</div>
-              <div className="max-w-[180px] mx-auto space-y-1.5">
-                <div className="h-3 rounded-full bg-ash overflow-hidden border border-rose-400/40">
-                  <div className="h-full bg-rose-500 transition-all" style={{ width: `${(battle.monsterHp / battle.monsterMaxHp) * 100}%` }} />
-                </div>
-                <div className="text-[11px] font-bold text-rose-200">HP {battle.monsterHp}/{battle.monsterMaxHp}</div>
-              </div>
+            <div className="rounded-xl bg-ash/75 border border-ember/30 px-4 py-2.5 text-center text-xs sm:text-sm font-medium text-amber-100">{battle.log}</div>
+          </div>
+
+          {/* Side Action Panel (WASD keys, clear of arena!) */}
+          <aside className="er-card p-3 lg:w-52 shrink-0 flex flex-row lg:flex-col justify-between gap-2.5">
+            <div className="grid grid-cols-2 lg:grid-cols-1 gap-2 w-full">
+              <div className="hidden lg:block text-[10px] font-bold uppercase tracking-widest text-sun px-1">Actions (WASD)</div>
+              <button type="button" disabled={busy} onClick={() => act('attack')} className="er-btn py-3 px-3 text-xs justify-start"><span className="font-mono text-[10px] opacity-80">[A]</span> <Swords className="w-4 h-4" /> Strike</button>
+              <button type="button" disabled={busy} onClick={() => act('spell')} className="inline-flex items-center gap-1.5 rounded-xl bg-purple-700 hover:bg-purple-600 py-3 px-3 text-xs font-bold text-white disabled:opacity-45"><span className="font-mono text-[10px] opacity-80">[W]</span> <Flame className="w-4 h-4 text-sun" /> {save.spellName} ({save.spellCost})</button>
+              <button type="button" disabled={busy} onClick={() => act('potion')} className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 py-3 px-3 text-xs font-bold text-white disabled:opacity-45"><span className="font-mono text-[10px] opacity-80">[D]</span> <Heart className="w-4 h-4" /> Tonic ({save.potions})</button>
+              <button type="button" disabled={busy} onClick={() => act('guard')} className="er-btn-ghost py-3 px-3 text-xs justify-start"><span className="font-mono text-[10px] opacity-80">[S]</span> <Shield className="w-4 h-4" /> Guard (+MP)</button>
             </div>
-          </div>
-
-          <div className="rounded-xl bg-ash/75 border border-ember/30 px-4 py-2.5 text-center text-xs font-medium text-amber-100">{battle.log}</div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <button type="button" disabled={busy} onClick={() => act('attack')} className="er-btn py-3 text-xs"><Swords className="w-4 h-4" /> Strike</button>
-            <button type="button" disabled={busy} onClick={() => act('spell')} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-purple-700 hover:bg-purple-600 py-3 text-xs font-bold text-white disabled:opacity-45"><Flame className="w-4 h-4 text-sun" /> {save.spellName} ({save.spellCost})</button>
-            <button type="button" disabled={busy} onClick={() => act('potion')} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 py-3 text-xs font-bold text-white disabled:opacity-45"><Heart className="w-4 h-4" /> Tonic ({save.potions})</button>
-            <button type="button" disabled={busy} onClick={() => act('guard')} className="er-btn-ghost py-3 text-xs"><Shield className="w-4 h-4" /> Guard (+MP)</button>
-          </div>
+            <div className="hidden lg:block border-t border-stone pt-2 text-[10px] text-amber-200/70">Press <strong>F</strong> for Fullscreen</div>
+          </aside>
         </div>
       )}
 
