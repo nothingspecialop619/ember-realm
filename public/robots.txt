@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ember-realm.vercel.app/sitemap.xml
