@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Flame } from 'lucide-react';
+import { GoogleSaveButton } from './GoogleSaveButton';
 
 export function Layout({ children }) {
   const { pathname } = useLocation();
@@ -38,9 +39,12 @@ export function Layout({ children }) {
             ))}
           </nav>
 
-          <Link to="/play" className="er-btn py-2 px-4 text-xs sm:text-sm">
-            <Flame className="w-3.5 h-3.5 fill-current" /> Play Free
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <GoogleSaveButton />
+            <Link to="/play" className="er-btn py-2 px-4 text-xs sm:text-sm">
+              <Flame className="w-3.5 h-3.5 fill-current" /> Play Free
+            </Link>
+          </div>
         </div>
       </header>
 
