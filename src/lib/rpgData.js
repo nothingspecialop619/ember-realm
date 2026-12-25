@@ -5,9 +5,9 @@ export const HERO_CLASSES = [
 ];
 
 export const CHAPTERS = [
-  { id: 1, title: 'Ashen Village Gate', biome: 'Burning Hamlet', monster: 'Briar Goblin', emoji: '👺', hp: 90, atk: 14, gold: 65, xp: 60, bg: 'from-orange-950/80 to-hearth', lore: 'When the Eternal Brazier dimmed, a horde of Briar Goblins crept past the village gate. Reclaim the entrance to Ember Realm.' },
-  { id: 2, title: 'Whispering Pinewood', biome: 'Mist Forest', monster: 'Moss Stalker', emoji: '🐺', hp: 130, atk: 18, gold: 95, xp: 85, bg: 'from-emerald-950/80 to-hearth', lore: 'Moonlit wolves prowl the hollow roads carrying shards of the shattered Sunstone.' },
-  { id: 3, title: 'Sunken Belltower', biome: 'Flooded Abbey', monster: 'Drowned Sentinel', emoji: '💀', hp: 170, atk: 22, gold: 130, xp: 110, bg: 'from-sky-950/80 to-hearth', lore: 'Beneath the sunken abbey chimes an ancient knight bound by frost and regret.' },
+  { id: 1, title: 'Ashen Village Gate', biome: 'Burning Hamlet', monster: 'Briar Goblin', emoji: '👺', hp: 80, atk: 9, gold: 65, xp: 60, bg: 'from-orange-950/80 to-hearth', lore: 'When the Eternal Brazier dimmed, a horde of Briar Goblins crept past the village gate. Reclaim the entrance to Ember Realm.' },
+  { id: 2, title: 'Whispering Pinewood', biome: 'Mist Forest', monster: 'Moss Stalker', emoji: '🐺', hp: 118, atk: 13, gold: 95, xp: 85, bg: 'from-emerald-950/80 to-hearth', lore: 'Moonlit wolves prowl the hollow roads carrying shards of the shattered Sunstone.' },
+  { id: 3, title: 'Sunken Belltower', biome: 'Flooded Abbey', monster: 'Drowned Sentinel', emoji: '💀', hp: 160, atk: 18, gold: 130, xp: 110, bg: 'from-sky-950/80 to-hearth', lore: 'Beneath the sunken abbey chimes an ancient knight bound by frost and regret.' },
   { id: 4, title: 'Cinder Foundry', biome: 'Molten Forge', monster: 'Magma Construct', emoji: '🗿', hp: 215, atk: 27, gold: 170, xp: 140, bg: 'from-amber-950/90 to-hearth', lore: 'Runesmiths forged this towering colossus from volcanic iron — now it guards the bridge.' },
   { id: 5, title: 'Amethyst Cavern', biome: 'Crystal Depths', monster: 'Crystal Wyrm', emoji: '🐍', hp: 265, atk: 32, gold: 215, xp: 175, bg: 'from-purple-950/90 to-hearth', lore: 'Deep underground, arcane light refracts through living amethyst scales.' },
   { id: 6, title: 'Frozen Spire', biome: 'Glacier Peak', monster: 'Frost Lich', emoji: '🧛', hp: 320, atk: 37, gold: 270, xp: 210, bg: 'from-cyan-950/90 to-hearth', lore: 'High above the clouds, the Frost Lich siphons warmth from the kingdoms below.' },
